@@ -7,28 +7,36 @@
  * by platform; `.apk` files are recognised as Android without a prefix.
  */
 
+import type { ImageMetadata } from "astro";
+import type { L10n } from "./site";
 import mochaLogo from "../assets/apps/mocha.svg";
 import soundtrailLogo from "../assets/apps/soundtrail.png";
 
 export interface DownloadApp {
   repo: string;
   title: string;
-  description: string;
+  description: L10n;
   /** Square app icon, shown alone in the gallery tile */
-  logo: string;
+  logo: ImageMetadata;
 }
 
 export const downloadApps: DownloadApp[] = [
   {
     repo: "mocha",
     title: "Mocha Suite",
-    description: "self-hosted privacy suite: password manager, authenticator and subscription manager",
+    description: {
+      en: "Self-hosted privacy suite: password manager, authenticator and subscription manager",
+      fr: "Suite auto-hébergée dédiée à la confidentialité : gestionnaire de mots de passe, application d’authentification et gestionnaire d’abonnements",
+    },
     logo: mochaLogo,
   },
   {
     repo: "soundtrail",
     title: "Soundtrail",
-    description: "open-source android equalizer, music player and speed changer",
+    description: {
+      en: "Open-source Android equalizer, music player and speed changer",
+      fr: "Égaliseur, lecteur de musique et réglage de la vitesse de lecture pour Android, en open source",
+    },
     logo: soundtrailLogo,
   },
 ];

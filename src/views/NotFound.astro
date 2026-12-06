@@ -1,0 +1,28 @@
+---
+import Base from "../layouts/Base.astro";
+import Icon from "../components/Icon.astro";
+import { en } from "../i18n/en.ts";
+import { fr } from "../i18n/fr.ts";
+
+const versions = [{ href: "/", s: en, lang: "en" }, { href: "/fr/", s: fr, lang: "fr" }];
+---
+<Base title="404">
+  <ul class="rows lost">
+    {versions.map(({ href, s, lang }) => (
+      <li lang={lang}>
+        <p class="meta"><strong>{lang.toUpperCase()}</strong></p>
+        <div>
+          <h2>{s.notFound.title}</h2>
+          <p class="muted">{s.notFound.text}</p>
+          <a class="link" href={href}>{s.notFound.home} <Icon name="arrow" size={13} /></a>
+        </div>
+      </li>
+    ))}
+  </ul>
+</Base>
+
+<style>
+  .lost { margin-top: var(--space-8); }
+  .lost h2 { font-size: 1.375rem; }
+  .lost p.muted { margin-block: var(--space-2) var(--space-4); }
+</style>

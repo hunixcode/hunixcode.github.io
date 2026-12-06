@@ -1,0 +1,78 @@
+---
+import { Image } from "astro:assets";
+import Icon from "./Icon.astro";
+import avatar from "../assets/avatar.jpg";
+import { site, socials } from "../data/site.ts";
+import { profile } from "../data/profile.ts";
+import { getLang, localePath, t } from "../i18n/utils.ts";
+
+const lang = getLang(Astro.url);
+const s = t(lang);
+const icons = { GitHub: "github", LinkedIn: "linkedin", TryHackMe: "shield", "Buy me a coffee": "coffee" } as const;
+---
+<header class="profile">
+  <a class="profile__id" href={localePath(lang, "/")}>
+    <Image class="avatar" src={avatar} alt={s.profile.avatar} width={128} height={128} loading="eager" />
+    <span>
+      <span class="profile__name"><strong>{profile.first}</strong>{profile.last}</span>
+      <span class="profile__role">{profile.role[lang]}</span>
+    </span>
+  </a>
+
+  <div class="profile__status">
+    <span class="label">{s.profile.availability}</span>
+    <span class="status"><span class="dot" aria-hidden="true"></span>{profile.availability[lang]}</span>
+    <span class="profile__where mono"><Icon name="pin" size={12} />{profile.location[lang]}</span>
+  </div>
+
+  <div class="profile__actions">
+    <a class="btn btn--primary btn--sm" href={site.resume[lang]} download><Icon name="download" size={14} />{s.profile.cv}</a>
+    <a class="profile__mail mono" href={`mailto:${site.contactEmail}`}><Icon name="mail" size={12} />{site.contactEmail}</a>
+    <ul class="profile__socials">
+      {socials.map((x) => (
+        <li><a href={x.href} target="_blank" rel="noopener" title={x.label}><Icon name={icons[x.label as keyof typeof icons] ?? "external"} size={15} label={x.label} /></a></li>
+      ))}
+    </ul>
+  </div>
+</header>
+
+<style>
+  .profile {
+    grid-area: top; display: grid; gap: var(--space-5);
+    padding: var(--space-5); border-radius: var(--radius-xl); background: #0e0e0ee6; box-shadow: var(--shadow-ring-card); backdrop-filter: blur(14px);
+  }
+  .profile__id { display: flex; align-items: center; gap: var(--space-4); }
+  .avatar {
+    width: 4rem; height: 4rem; border-radius: var(--radius-lg); object-fit: cover;
+    box-shadow: 0 0 0 1px var(--border-strong), 0 0 0 4px var(--bg-canvas), 0 0 0 5px var(--border-hairline);
+  }
+  .profile__name { display: block; font-family: var(--font-display); font-size: 1.375rem; letter-spacing: -0.03em; color: var(--text-heading); font-weight: 300; }
+  .profile__name strong { font-weight: 700; }
+  .profile__role { display: block; font-size: var(--fs-caption); color: var(--text-muted); }
+
+  .profile__status { display: grid; gap: var(--space-2); align-content: start; }
+  .status { display: inline-flex; align-items: center; gap: var(--space-2); font-size: var(--fs-label); color: var(--text-heading); }
+  .dot { position: relative; width: 0.5rem; height: 0.5rem; border-radius: 50%; background: var(--accent); }
+  @media (prefers-reduced-motion: no-preference) {
+    .dot::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: inherit; animation: ping 2.4s var(--ease-out) infinite; }
+    @keyframes ping { 70%, 100% { scale: 2.6; opacity: 0; } }
+  }
+  .profile__where { display: inline-flex; align-items: center; gap: var(--space-1); font-size: 0.6875rem; color: var(--text-subtle); }
+
+  .profile__actions { display: grid; gap: var(--space-2); justify-items: start; }
+  .profile__mail { display: inline-flex; align-items: center; gap: var(--space-2); font-size: 0.6875rem; color: var(--text-muted); }
+  .profile__mail:hover { color: var(--text-heading); }
+  .profile__socials { display: flex; gap: var(--space-1); }
+  .profile__socials a { display: grid; place-items: center; width: 2rem; height: 2rem; border-radius: var(--radius-sm); color: var(--text-muted); transition: color var(--dur-fast) var(--ease), background-color var(--dur-fast) var(--ease); }
+  .profile__socials a:hover { color: var(--text-heading); background: var(--fill-control); }
+
+  @media (width >= 48rem) {
+    .profile { grid-template-columns: 1.3fr 1fr auto; gap: 0; padding: var(--space-6); }
+    .profile > * + * { padding-left: var(--space-6); margin-left: var(--space-6); border-left: 1px solid var(--border-hairline); }
+    .profile__actions { justify-items: end; }
+  }
+  @media (width < 48rem) {
+    .profile__status { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-4); }
+    .profile__status .label { display: none; }
+  }
+</style>

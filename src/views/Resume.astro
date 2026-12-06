@@ -1,0 +1,93 @@
+---
+import Base from "../layouts/Base.astro";
+import Icon from "../components/Icon.astro";
+import { resume } from "../data/resume.ts";
+import { site } from "../data/site.ts";
+import type { Lang } from "../data/site.ts";
+import { t } from "../i18n/utils.ts";
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const s = t(lang).resume;
+const tabs = [["education", s.tabs.education], ["open-source", s.tabs.openSource], ["skills", s.tabs.skills], ["tools", s.tabs.tools]];
+---
+<Base title={s.title} lead={resume.lead[lang]}>
+  <nav class="segmented tabs" aria-label={s.title}>
+    {tabs.map(([id, label]) => <a href={`#${id}`}>{label}</a>)}
+  </nav>
+
+  <section class="sec" id="education">
+    <div class="sec__head"><span class="num">01</span><h2>{s.education}</h2></div>
+    <ul class="rows">
+      {resume.education.map((e) => (
+        <li data-reveal>
+          <p class="meta"><strong>{e.when[lang]}</strong>Tahiti, PF</p>
+          <div><h3>{e.title[lang]}</h3><p class="org">{e.org}</p><p class="desc">{e.desc[lang]}</p></div>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <section class="sec" id="open-source">
+    <div class="sec__head"><span class="num">02</span><h2>{s.openSource}</h2></div>
+    <ul class="rows">
+      {resume.openSource.map((o) => (
+        <li data-reveal>
+          <p class="meta"><strong>{o.when[lang]}</strong>{o.org[lang]}</p>
+          <div>
+            <h3><a class="title-link" href={o.href} target="_blank" rel="noopener">{o.title} <Icon name="external" size={13} /></a></h3>
+            <ul class="bullets">{o.bullets[lang].map((b) => <li>{b}</li>)}</ul>
+            <ul class="tags">{o.tags.map((tag) => <li class="tag">{tag}</li>)}</ul>
+          </div>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <section class="sec" id="skills">
+    <div class="sec__head"><span class="num">03</span><h2>{s.competencies}</h2></div>
+    <div class="cols">
+      {resume.competencies.map((c) => (
+        <div data-reveal>
+          <h3 class="label">{c.title[lang]}</h3>
+          <ul>{c.items[lang].map((x) => <li>{x}</li>)}</ul>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <section class="sec" id="tools">
+    <div class="sec__head"><span class="num">04</span><h2>{s.tools}</h2></div>
+    <div class="cols cols--2">
+      {resume.tools.map((g) => (
+        <div data-reveal>
+          <h3 class="label">{g.title[lang]}</h3>
+          <ul class="tags">{g.items.map((x) => <li class="tag">{x}</li>)}</ul>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <section class="sec">
+    <div class="sec__head"><h2>{s.downloads}</h2></div>
+    <div class="cv">
+      <a class="btn btn--primary" href={site.resume.en} download hreflang="en"><Icon name="download" size={15} />{s.cvEn}</a>
+      <a class="btn btn--ghost" href={site.resume.fr} download hreflang="fr"><Icon name="download" size={15} />{s.cvFr}</a>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .tabs { margin-top: var(--space-8); }
+  .sec { scroll-margin-top: 5rem; }
+  .title-link { display: inline-flex; align-items: center; gap: var(--space-2); }
+  .title-link .icon { color: var(--text-subtle); transition: translate var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease); }
+  .title-link:hover .icon { color: var(--text-heading); translate: 2px -2px; }
+  .cols { display: grid; gap: var(--space-8); }
+  .cols h3 { padding-bottom: var(--space-2); margin-bottom: var(--space-3); border-bottom: 1px solid var(--border-hairline); font-family: var(--font-mono); font-weight: 400; }
+  .cols li { font-size: var(--fs-label); line-height: 1.5; color: var(--text-strong); }
+  .cols li + li { margin-top: var(--space-2); }
+  .cols .tags li + li { margin-top: 0; }
+  @media (width >= 40rem) { .cols { grid-template-columns: repeat(3, 1fr); } .cols--2 { grid-template-columns: 1fr 1fr; } }
+  .cv { display: flex; flex-wrap: wrap; gap: var(--space-3); }
+</style>

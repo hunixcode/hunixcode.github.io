@@ -1,0 +1,94 @@
+/* Token structure mirrors openhelix.dev (org-helix): neutral greys (R = G = B) plus one light-blue accent. */
+:root {
+  color-scheme: dark;
+
+  /* The single accent: light sky blue, used sparingly (titles, status, focus, active page). */
+  --accent: #7cc4fa;
+  --accent-soft: #7cc4fa29;
+
+  --color-ink-650: #2a2a2a;
+  --color-ink-700: #222222;
+  --color-ink-750: #1a1a1a;
+  --color-ink-800: #141414;
+  --color-ink-850: #101010;
+  --color-ink-900: #0a0a0a;
+  --color-ink-950: #050505;
+
+  --bg-canvas: var(--color-ink-900);
+  --bg-sunken: var(--color-ink-950);
+  --bg-header-scrolled: #0a0a0abf;
+  --surface-card: var(--color-ink-800);
+  --surface-card-hover: var(--color-ink-750);
+  --surface-inset: var(--color-ink-850);
+  --surface-inverse: #ffffff;
+
+  --fill-control: #ffffff0f;
+  --fill-control-hover: #ffffff17;
+  --fill-neutral: #ffffff1a;
+
+  --text-heading: #ffffff;
+  --text-strong: #ffffffe6;
+  --text-body: #ffffffb3;
+  --text-muted: #ffffff99;
+  --text-subtle: #ffffff80;
+  --text-faint: #ffffff59;
+  --text-on-inverse: #0a0a0a;
+
+  --border-hairline: #ffffff14;
+  --border-strong: #ffffff26;
+  --shadow-ring-card: 0 0 0 1px #ffffff12;
+  --shadow-ring-card-hover: 0 0 0 1px #ffffff2e;
+  --shadow-focus: 0 0 0 2px var(--accent);
+
+  --font-display: "Bricolage Grotesque Variable", "Geist Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Geist Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  --font-mono: "Geist Mono Variable", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  --fs-caption: 0.75rem;
+  --fs-label: 0.875rem;
+  --fs-body-s: 0.9375rem;
+  --fs-body: 1rem;
+  --fs-body-l: 1.125rem;
+  --fs-title: 1.625rem;
+  --fs-display-s: 2rem;
+  --fs-display-m: clamp(2rem, 3.6vw, 3rem);
+  --fs-display-l: clamp(2.5rem, 7vw, 4.75rem);
+  --fs-display-xl: clamp(4.5rem, 16vw, 11rem);
+
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-10: 2.5rem;
+  --space-12: 3rem;
+  --space-16: 4rem;
+  --space-24: 6rem;
+  --space-32: 8rem;
+
+  --radius-sm: 6px;
+  --radius-cta: 10px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+  --radius-full: 9999px;
+
+  --container-page: 72rem;
+  --container-prose: 42rem;
+  --gutter: 1.5rem;
+  --size-header: 4.5rem;
+  --section-py: 4rem;
+
+  --ease: cubic-bezier(0.4, 0, 0.2, 1);
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-fast: 0.15s;
+  --dur-slow: 0.7s;
+}
+
+@media (width >= 48rem) {
+  :root {
+    --gutter: 2.5rem;
+    --section-py: 6rem;
+  }
+}

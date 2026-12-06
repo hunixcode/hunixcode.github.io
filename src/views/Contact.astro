@@ -1,0 +1,78 @@
+---
+import Base from "../layouts/Base.astro";
+import Icon from "../components/Icon.astro";
+import { site, socials } from "../data/site.ts";
+import { profile } from "../data/profile.ts";
+import type { Lang } from "../data/site.ts";
+import { t } from "../i18n/utils.ts";
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const s = t(lang).contact;
+const icons = { GitHub: "github", LinkedIn: "linkedin", TryHackMe: "shield", "Buy me a coffee": "coffee" } as const;
+---
+<Base title={s.title} lead={s.lead}>
+  <div class="contact">
+    <dl class="info">
+      <div><dt class="label">{s.email}</dt><dd><a class="mono" href={`mailto:${site.contactEmail}`}>{site.contactEmail}</a></dd></div>
+      <div><dt class="label">{s.based}</dt><dd>{profile.location[lang]}</dd></div>
+      <div>
+        <dt class="label">{s.elsewhere}</dt>
+        <dd class="socials">
+          {socials.map((x) => <a href={x.href} target="_blank" rel="noopener" title={x.label}><Icon name={icons[x.label as keyof typeof icons] ?? "external"} size={16} label={x.label} /></a>)}
+        </dd>
+      </div>
+    </dl>
+
+    <!-- No backend: without JS the browser hands subject/body to the mail app; with JS the fields are composed into one message. -->
+    <form class="form" action={`mailto:${site.contactEmail}`} method="get" enctype="text/plain" data-mail={site.contactEmail} data-subject={s.subject}>
+      <label><span>{s.name}</span><input name="subject" autocomplete="name" required maxlength="120" /></label>
+      <label><span>{s.from}</span><input name="from" type="email" autocomplete="email" maxlength="200" /></label>
+      <label class="form__wide"><span>{s.message}</span><textarea name="body" rows="6" required maxlength="4000" placeholder={s.placeholder}></textarea></label>
+      <div class="form__wide form__foot">
+        <button class="btn btn--primary" type="submit"><Icon name="send" size={15} />{s.send}</button>
+        <p class="muted">{s.note}</p>
+      </div>
+    </form>
+  </div>
+</Base>
+
+<script>
+  const form = document.querySelector<HTMLFormElement>("form[data-mail]")!;
+  form.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const d = new FormData(form);
+    const name = String(d.get("subject")).trim();
+    const from = String(d.get("from") ?? "").trim();
+    const subject = `${form.dataset.subject} (${name})`;
+    const body = `${String(d.get("body")).trim()}\n\n— ${name}${from ? ` <${from}>` : ""}`;
+    location.href = `mailto:${form.dataset.mail}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+  });
+</script>
+
+<style>
+  .contact { display: grid; gap: var(--space-10); margin-top: var(--space-8); }
+  .info { display: grid; gap: var(--space-5); align-content: start; }
+  .info dd { margin-top: var(--space-1); font-size: var(--fs-label); color: var(--text-heading); }
+  .info dd a.mono:hover { text-decoration: underline; text-underline-offset: 3px; }
+  .socials { display: flex; gap: var(--space-1); }
+  .socials a { display: grid; place-items: center; width: 2rem; height: 2rem; border-radius: var(--radius-sm); color: var(--text-muted); }
+  .socials a:hover { color: var(--text-heading); background: var(--fill-control); }
+  .form { display: grid; gap: var(--space-4); }
+  .form label { display: grid; gap: var(--space-2); font-size: var(--fs-label); font-weight: 500; color: var(--text-heading); }
+  .form input, .form textarea {
+    width: 100%; padding: var(--space-3); border: 0; border-radius: var(--radius-cta); background: var(--surface-inset); box-shadow: var(--shadow-ring-card);
+    font-size: var(--fs-body-s); color: var(--text-heading); resize: vertical; transition: box-shadow var(--dur-fast) var(--ease);
+  }
+  .form input:hover, .form textarea:hover { box-shadow: var(--shadow-ring-card-hover); }
+  .form input:focus, .form textarea:focus { outline: 0; box-shadow: var(--shadow-focus); }
+  .form textarea::placeholder { color: var(--text-faint); }
+  .form__foot { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-4); }
+  .form__foot p { flex: 1; min-width: 14rem; font-size: var(--fs-caption); }
+  @media (width >= 40rem) {
+    .contact { grid-template-columns: 12rem minmax(0, 1fr); }
+    .info { padding-right: var(--space-8); border-right: 1px solid var(--border-hairline); }
+    .form { grid-template-columns: 1fr 1fr; }
+    .form__wide { grid-column: 1 / -1; }
+  }
+</style>

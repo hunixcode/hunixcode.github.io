@@ -1,0 +1,58 @@
+---
+import Base from "../layouts/Base.astro";
+import Icon from "../components/Icon.astro";
+import { journey } from "../data/journey.ts";
+import type { Lang } from "../data/site.ts";
+import { t } from "../i18n/utils.ts";
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const s = t(lang).journey;
+const byYear = Map.groupBy(journey, (m) => m.date.slice(0, 4));
+const years = [...byYear.keys()];
+const span = years.length > 1 ? `${years.at(-1)}–${years[0]}` : years[0];
+const day = (iso: string) => new Date(`${iso}T12:00:00Z`).toLocaleDateString(lang, { month: "short", day: "numeric", timeZone: "UTC" });
+---
+<Base title={s.title}>
+  <p class="count mono"><strong>{journey.length}</strong> {s.milestones} · {span}</p>
+  {years.length > 1 && (
+    <nav class="segmented years" aria-label={s.years}>
+      {years.map((y) => <a href={`#y${y}`}>{y}</a>)}
+    </nav>
+  )}
+
+  {years.map((y) => {
+    const list = byYear.get(y)!;
+    return (
+      <section class="sec" id={`y${y}`}>
+        <div class="sec__head"><h2>{y}</h2><span class="label aside">{s.events(list.length)}</span></div>
+        <ol class="timeline">
+          {list.map((m) => (
+            <li data-reveal class:list={{ "is-latest": m === journey[0] }}>
+              <time class="mono" datetime={m.date}>{day(m.date)}{m === journey[0] && <span>{s.latest}</span>}</time>
+              <p>
+                {m.text[lang]}
+                {m.href && <a class="link link--ext" href={m.href} target="_blank" rel="noopener">GitHub <Icon name="external" size={12} /></a>}
+              </p>
+            </li>
+          ))}
+        </ol>
+      </section>
+    );
+  })}
+</Base>
+
+<style>
+  .count { margin-top: var(--space-6); font-size: var(--fs-caption); color: var(--text-subtle); }
+  .count strong { color: var(--text-heading); }
+  .years { margin-top: var(--space-6); }
+  .sec { scroll-margin-top: 5rem; }
+  .sec__head h2 { font-size: 1.5rem; }
+  .timeline li { position: relative; display: grid; grid-template-columns: 5.5rem minmax(0, 1fr); gap: var(--space-4); padding: var(--space-4) 0; border-bottom: 1px solid var(--border-hairline); }
+  .timeline li:last-child { border-bottom: 0; }
+  .timeline time { padding-top: 0.15rem; font-size: 0.6875rem; color: var(--text-subtle); text-transform: uppercase; }
+  .timeline time span { display: block; margin-top: var(--space-1); color: var(--accent); }
+  .timeline p { font-size: var(--fs-body-s); line-height: 1.6; color: var(--text-strong); }
+  .timeline .link { margin-left: var(--space-2); }
+  .is-latest time { color: var(--text-heading); }
+</style>

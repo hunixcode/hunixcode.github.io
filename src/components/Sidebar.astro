@@ -1,0 +1,64 @@
+---
+import Icon, { type IconName } from "./Icon.astro";
+import { org } from "../data/site.ts";
+import { getLang, localePath, altLangPath, t } from "../i18n/utils.ts";
+
+const lang = getLang(Astro.url);
+const s = t(lang);
+const path = Astro.url.pathname;
+const links: { href: string; label: string; icon: IconName }[] = [
+  { href: localePath(lang, "/"), label: s.nav.about, icon: "user" },
+  { href: localePath(lang, "/portfolio/"), label: s.nav.portfolio, icon: "grid" },
+  { href: localePath(lang, "/resume/"), label: s.nav.resume, icon: "file" },
+  { href: localePath(lang, "/journey/"), label: s.nav.journey, icon: "flag" },
+  { href: localePath(lang, "/contact/"), label: s.nav.contact, icon: "mail" },
+];
+const enPath = lang === "en" ? path : altLangPath(path);
+const frPath = lang === "fr" ? path : altLangPath(path);
+---
+<aside class="side">
+  <nav class="side__nav" aria-label={s.nav.main}>
+    {links.map((l) => (
+      <a href={l.href} aria-current={path === l.href ? "page" : undefined}><Icon name={l.icon} size={15} /><span>{l.label}</span></a>
+    ))}
+    <a class="side__org" href={org.url} target="_blank" rel="noopener"><Icon name="orbit" size={15} /><span>{s.nav.org}</span><Icon name="external" size={12} class="side__ext" /></a>
+  </nav>
+  <div class="segmented side__lang" role="group" aria-label={s.nav.language}>
+    <a href={enPath} hreflang="en" lang="en" aria-current={lang === "en" ? "true" : undefined}>EN</a>
+    <a href={frPath} hreflang="fr" lang="fr" aria-current={lang === "fr" ? "true" : undefined}>FR</a>
+  </div>
+</aside>
+
+<style>
+  .side {
+    grid-area: side; position: sticky; top: var(--space-2); z-index: 10; align-self: start;
+    display: flex; align-items: center; gap: var(--space-2);
+    padding: var(--space-2); border-radius: var(--radius-xl); background: #0e0e0ef2; box-shadow: var(--shadow-ring-card); backdrop-filter: blur(14px);
+  }
+  .side__nav { display: flex; flex: 1; min-width: 0; gap: var(--space-1); overflow-x: auto; scrollbar-width: none; }
+  .side__nav a {
+    display: flex; align-items: center; gap: var(--space-3); flex: none;
+    padding: var(--space-2) var(--space-3); border-radius: var(--radius-cta);
+    font-family: var(--font-mono); font-size: 0.6875rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-muted);
+    transition: color var(--dur-fast) var(--ease), background-color var(--dur-fast) var(--ease);
+  }
+  .side__nav a:hover { color: var(--text-heading); background: var(--fill-control); }
+  .side__nav a[aria-current] { color: var(--text-heading); background: var(--fill-neutral); }
+  .side__nav a[aria-current] :global(.icon) { color: var(--accent); }
+  .side__org { color: var(--text-subtle) !important; }
+  .side__lang { flex: none; }
+  .side__lang a { height: 1.75rem; padding-inline: var(--space-3); }
+
+  @media (width < 40rem) {
+    /* Icons only on phones; labels stay readable by screen readers. */
+    .side__nav { justify-content: space-between; }
+    .side__nav a span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+    .side__org { display: none !important; }
+  }
+  @media (width >= 56rem) {
+    .side { top: var(--space-8); flex-direction: column; align-items: stretch; gap: var(--space-4); padding: var(--space-3); }
+    .side__nav { flex-direction: column; overflow: visible; }
+    .side__org { margin-top: var(--space-3); padding-top: var(--space-4) !important; border-top: 1px solid var(--border-hairline); border-radius: 0 !important; }
+    .side__ext { margin-left: auto; }
+  }
+</style>

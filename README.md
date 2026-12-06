@@ -1,53 +1,48 @@
 <div align="center">
     <img src="./assets/badge.png" height="200">
-    <h1>Iced Coffee</h1>
-    <p>My hand-made personal portfolio made with React x Vite
-        </br>Feel free to contribute if you feel like putting your footprint
-        </br>somewhere on github
-    </p>
-    <img src="https://img.shields.io/github/repo-size/hunixcode/icedcoffee" />
-    <img alt="GitHub Repo stars" src="https://img.shields.io/github/stars/hunixcode/icedcoffee">
+    <h1>hunixcode</h1>
+    <p>My bilingual portfolio, built with Astro and TypeScript.</p>
+    <img src="https://img.shields.io/github/repo-size/hunixcode/hunixcode.github.io" />
+    <img alt="GitHub Repo stars" src="https://img.shields.io/github/stars/hunixcode/hunixcode.github.io">
 </div>
 
 # Overview
 
-Why am I uploading my portfolio's source code publicly ?
-This is basically a way for me to showcase my web development skills and how I manage a ReactJS project
-feel free to open any issue if you find something I could potentialy work on.
+Astro builds the portfolio as a static site. English is served at `/` and French at `/fr/`.
 
 ## Quickstart
 
-*Requirements : latest npm & nodejs versions*
-
-If you wanna use my repository as a template for your own portfolio simply run this command :
+Use a current Node.js LTS release with npm. From the repository root, install the dependencies and start the development server.
 
 ```bash
-git clone https://github.com/hunixcode/icedcoffee.git
+npm install
+npm run dev
 ```
 
-**or**
+Place `resume-en.pdf` and `resume-fr.pdf` in `public/` so the résumé links work in both languages.
 
-download the *.zip file in the [releases](https://github.com/hunixcode/icedcoffee/releases) section if you don't want the git headers.
+## Build
 
-## Featuring
+Run `npm run build` to refresh the GitHub release snapshot, check the Astro project, and generate the static site in `dist/`. Run `npm run preview` to preview the build locally.
 
-A single full-width page, black on white, following the original mockups below:
+## Deploy
 
-- Landing (avatar, name, stack, links to GitHub and resume)
-- What do I do — project index linked to GitHub
-- Downloads (latest GitHub releases, snapshotted at build time — `npm run releases` to refresh)
-- AI-driven development — my take on AI-DD
-- Contact
+Rename the GitHub repository to `hunixcode.github.io` for the site at `https://hunixcode.github.io`. In the repository’s **Settings → Pages**, set the source to **Deploy from a branch** and select the `gh-pages` branch and `/ (root)` once the first deploy creates the branch.
 
-## Design
+```bash
+npm run deploy
+```
 
-<div align="center">
-    <img src="./designs/1-Landing-Page.png" width="700">
-    <p><em>Landing Page</em></p>
-    <img src="./designs/2-Projects.png" width="700">
-    <p><em>Projects</em></p>
-    <img src="./designs/3-AIDD.png" width="700">
-    <p><em>AI-Driven Development</em></p>
-    <img src="./designs/4-Contact.png" width="700">
-    <p><em>Contact</em></p>
-</div>
+This builds the site and publishes `dist/` to the `gh-pages` branch.
+
+## Pages
+
+Every page exists in English (`/…`) and French (`/fr/…`), inside a console layout: profile card on top, sidebar navigation, main panel.
+
+- `/` About: profile, real figures derived from the data (projects, releases, platforms, labs), areas of work
+- `/portfolio/` Projects, labs and contributions, filterable without JavaScript
+- `/resume/` Education, open-source work, competencies, tools, CV downloads
+- `/journey/` Timeline of milestones (`src/data/journey.ts`)
+- `/contact/` Contact details and a form that opens the visitor's own mail app (no backend)
+
+Content lives in `src/data/` (facts, bilingual) and `src/i18n/` (interface strings). Release links are snapshotted at build time; run `npm run releases` to refresh them.

@@ -1,0 +1,91 @@
+---
+import Base from "../layouts/Base.astro";
+import Icon, { type IconName } from "../components/Icon.astro";
+import { profile } from "../data/profile.ts";
+import { stats } from "../data/portfolio.ts";
+import type { Lang } from "../data/site.ts";
+import { localePath, t } from "../i18n/utils.ts";
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const s = t(lang).about;
+const areaIcons: IconName[] = ["cloud", "shield", "terminal", "branch"];
+const figures = [
+  [stats.projects, s.stats.projects],
+  [stats.releases, s.stats.releases],
+  [stats.platforms, s.stats.platforms],
+  [stats.labs, s.stats.labs],
+] as const;
+---
+<Base title={s.title}>
+  <div class="intro">
+    <dl class="facts">
+      <dt class="label facts__title">{s.profile}</dt>
+      <div><dt class="label">{s.role}</dt><dd>{profile.role[lang]}</dd></div>
+      <div><dt class="label">{s.location}</dt><dd>{profile.location[lang]}</dd></div>
+      <div><dt class="label">{s.studies}</dt><dd>{profile.degree[lang]}<span class="muted">{profile.school}</span></dd></div>
+    </dl>
+    <div class="bio">
+      <p class="lead">{profile.lead[lang]}</p>
+      {profile.bio[lang].map((p) => <p>{p}</p>)}
+      <a class="link" href={localePath(lang, "/portfolio/")}>{s.toPortfolio} <Icon name="arrow" size={13} /></a>
+    </div>
+  </div>
+
+  <section class="sec">
+    <div class="sec__head"><h2>{s.glance}</h2></div>
+    <ul class="figures">
+      {figures.map(([n, label]) => (
+        <li data-reveal><span class="figures__n">{n}</span><span class="label">{label}</span></li>
+      ))}
+    </ul>
+  </section>
+
+  <section class="sec">
+    <div class="sec__head"><h2>{s.areas}</h2></div>
+    <ol class="areas">
+      {profile.areas.map((a, i) => (
+        <li data-reveal>
+          <span class="areas__num mono">{String(i + 1).padStart(2, "0")}</span>
+          <div>
+            <h3>{a.title[lang]} <span class="label">{a.tag[lang]}</span></h3>
+            <p>{a.desc[lang]}</p>
+          </div>
+          <span class="areas__icon"><Icon name={areaIcons[i % areaIcons.length]} size={18} /></span>
+        </li>
+      ))}
+    </ol>
+  </section>
+</Base>
+
+<style>
+  .intro { display: grid; gap: var(--space-8); margin-top: var(--space-8); }
+  .facts { display: grid; gap: var(--space-4); align-content: start; }
+  .facts__title { color: var(--text-heading); }
+  .facts dd { margin-top: 0.125rem; font-size: var(--fs-label); color: var(--text-heading); }
+  .facts dd span { display: block; font-size: var(--fs-caption); }
+  .bio { display: grid; gap: var(--space-4); justify-items: start; }
+  .bio p:not(.lead) { font-size: var(--fs-body-s); line-height: 1.7; }
+  .bio .link { margin-top: var(--space-2); }
+  @media (width >= 40rem) { .intro { grid-template-columns: 9rem minmax(0, 1fr); gap: var(--space-8); } }
+
+  .figures { display: grid; grid-template-columns: repeat(2, 1fr); border-block: 1px solid var(--border-hairline); }
+  .figures li { display: grid; gap: var(--space-1); padding: var(--space-5) var(--space-4); }
+  .figures li:nth-child(odd) { border-right: 1px solid var(--border-hairline); }
+  .figures li:nth-child(-n + 2) { border-bottom: 1px solid var(--border-hairline); }
+  .figures__n { font-family: var(--font-display); font-size: 2.25rem; line-height: 1; letter-spacing: -0.04em; color: var(--text-heading); font-variant-numeric: tabular-nums; }
+  @media (width >= 40rem) {
+    .figures { grid-template-columns: repeat(4, 1fr); }
+    .figures li { border-bottom: 0 !important; border-right: 1px solid var(--border-hairline); }
+    .figures li:last-child { border-right: 0; }
+  }
+
+  .areas li { display: grid; grid-template-columns: 2.25rem minmax(0, 1fr) auto; gap: var(--space-4); padding-block: var(--space-6); border-bottom: 1px solid var(--border-hairline); }
+  .areas li:first-child { padding-top: 0; }
+  .areas li:last-child { border-bottom: 0; }
+  .areas__num { padding-top: 0.2rem; font-size: var(--fs-label); color: var(--text-subtle); }
+  .areas h3 { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-3); font-size: var(--fs-body-l); }
+  .areas p { margin-top: var(--space-2); max-width: 36rem; font-size: var(--fs-body-s); line-height: 1.65; }
+  @media (width < 40rem) { .areas li { grid-template-columns: 2.25rem minmax(0, 1fr); } .areas__icon { display: none !important; } }
+  .areas__icon { display: grid; place-items: center; width: 2.5rem; height: 2.5rem; border-radius: var(--radius-cta); background: var(--surface-inverse); color: var(--text-on-inverse); }
+</style>

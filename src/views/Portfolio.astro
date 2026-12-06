@@ -1,0 +1,85 @@
+---
+import Base from "../layouts/Base.astro";
+import Icon from "../components/Icon.astro";
+import { items, type Category } from "../data/portfolio.ts";
+import type { Lang } from "../data/site.ts";
+import { t } from "../i18n/utils.ts";
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const s = t(lang).portfolio;
+const filters: ["all" | Category, number][] = [
+  ["all", items.length],
+  ...(["projects", "labs", "contributions"] as const).map((c): [Category, number] => [c, items.filter((i) => i.category === c).length]),
+];
+---
+<Base title={s.title} lead={s.lead}>
+  <div class="pf">
+  <!-- Filters are radio buttons + :has(), so they work without JavaScript. -->
+  <fieldset class="filters">
+    <legend class="sr">{s.filterLabel}</legend>
+    {filters.map(([f, n], i) => (
+      <label class="chip"><input type="radio" name="filter" value={f} checked={i === 0} />{s.filters[f]}<span class="chip__n">{n}</span></label>
+    ))}
+  </fieldset>
+
+  <ul class="cards">
+    {items.map((it, i) => (
+      <li class="card" data-cat={it.category} data-reveal>
+        <div class:list={["card__media", { "card__media--inverse": i % 3 === 1 }]} aria-hidden="true">
+          {it.logo ? <img src={it.logo.src} alt="" width="72" height="72" loading="lazy" /> : <span>{it.title.toLowerCase()}</span>}
+        </div>
+        <div class="card__body">
+          <p class="label">{s.kinds[it.kind]}</p>
+          <h2>{it.title}</h2>
+          <p class="card__desc">{it.desc[lang]}</p>
+          <ul class="tags">{it.tags.map((tag) => <li class="tag">{tag}</li>)}</ul>
+          <p class="card__links">
+            {it.source && <a class="link link--ext" href={it.source} target="_blank" rel="noopener">{s.source} <Icon name="external" size={12} /></a>}
+            {it.website && <a class="link link--ext" href={it.website} target="_blank" rel="noopener">{it.category === "labs" ? s.open : s.website} <Icon name="external" size={12} /></a>}
+            {it.download && <a class="link link--ext" href={it.download} target="_blank" rel="noopener">{s.download} <Icon name="download" size={12} /></a>}
+          </p>
+        </div>
+      </li>
+    ))}
+  </ul>
+  </div>
+</Base>
+
+<style>
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .filters { display: flex; flex-wrap: wrap; gap: var(--space-2); margin: var(--space-8) 0 var(--space-6); padding: 0; border: 0; }
+  .chip {
+    display: inline-flex; align-items: center; gap: var(--space-2); height: 2rem; padding-inline: var(--space-3); border-radius: var(--radius-full);
+    font-family: var(--font-mono); font-size: var(--fs-caption); color: var(--text-muted); background: var(--fill-control); box-shadow: var(--shadow-ring-card); cursor: pointer;
+    transition: background-color var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease);
+  }
+  .chip:hover { color: var(--text-heading); }
+  .chip input { position: absolute; opacity: 0; pointer-events: none; }
+  .chip:has(:checked) { background: var(--surface-inverse); color: var(--text-on-inverse); }
+  .chip:has(:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .chip__n { display: grid; place-items: center; min-width: 1.25rem; height: 1.25rem; padding-inline: 0.25rem; border-radius: var(--radius-full); background: var(--fill-neutral); font-size: 0.625rem; }
+  .chip:has(:checked) .chip__n { background: #0a0a0a1f; }
+
+  .cards { display: grid; gap: var(--space-4); }
+  @media (width >= 40rem) { .cards { grid-template-columns: 1fr 1fr; } }
+  .pf:has(input[value="projects"]:checked) .card:not([data-cat="projects"]),
+  .pf:has(input[value="labs"]:checked) .card:not([data-cat="labs"]),
+  .pf:has(input[value="contributions"]:checked) .card:not([data-cat="contributions"]) { display: none; }
+
+  .card { display: flex; flex-direction: column; overflow: hidden; border-radius: var(--radius-lg); background: var(--surface-card); box-shadow: var(--shadow-ring-card); transition: box-shadow var(--dur-fast) var(--ease); }
+  .card:hover { box-shadow: var(--shadow-ring-card-hover); }
+  .card__media {
+    display: grid; place-items: center; aspect-ratio: 16 / 8;
+    background: radial-gradient(circle at 70% 120%, #3a3a3a, transparent 60%), repeating-conic-gradient(#1c1c1c 0 25%, #121212 0 50%) 0 0 / 4px 4px;
+    border-bottom: 1px solid var(--border-hairline);
+    font-family: var(--font-display); font-size: clamp(1.75rem, 4vw, 2.5rem); font-weight: 600; letter-spacing: -0.05em; color: var(--text-heading);
+  }
+  .card__media img { width: 4.5rem; height: 4.5rem; border-radius: var(--radius-lg); filter: grayscale(1) contrast(1.1); }
+  .card__media--inverse { background: radial-gradient(circle at 30% -20%, #ffffff, transparent 70%), repeating-conic-gradient(#d4d4d4 0 25%, #bdbdbd 0 50%) 0 0 / 4px 4px; color: var(--text-on-inverse); }
+  .card__body { display: flex; flex-direction: column; gap: var(--space-2); flex: 1; padding: var(--space-5); }
+  .card h2 { font-size: var(--fs-body-l); letter-spacing: -0.01em; }
+  .card__desc { font-size: var(--fs-label); line-height: 1.6; color: var(--text-muted); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+  .card .tags { margin-top: var(--space-1); }
+  .card__links { display: flex; flex-wrap: wrap; gap: var(--space-4); margin-top: auto; padding-top: var(--space-4); }
+</style>
