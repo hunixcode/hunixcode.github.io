@@ -1,8 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
-  <!-- "hx" monogram, drawn as strokes so it never depends on a web font -->
-  <rect width="32" height="32" rx="8" fill="#0b0b0b"/>
-  <g fill="none" stroke="#ffffff" stroke-width="3.4" stroke-linejoin="miter">
-    <path d="M7.2 6.5v18.5M7.2 16.6c0-2.6 1.8-4 4-4s3.9 1.4 3.9 4V25"/>
-    <path d="M19.6 12.6l6.4 12.4M26 12.6l-6.4 12.4"/>
-  </g>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-23 -918 1141 1141">
+  <!-- "hx" in Bricolage Grotesque Bold, outlined so the tab icon never depends on a web font -->
+  <style>path { fill: #0a0a0a; } @media (prefers-color-scheme: dark) { path { fill: #ffffff; } }</style>
+  <path d="M39 0V-266L38 -695H183V-561Q183 -541 181 -508Q178 -474 174 -435Q169 -397 165 -360Q160 -323 157 -295H167Q175 -381 198 -435Q221 -489 259 -514Q298 -539 352 -539Q437 -539 478 -478Q519 -417 519 -296V0H375V-289Q375 -353 358 -382Q340 -412 302 -412Q267 -412 240 -386Q214 -361 198 -308Q183 -255 183 -173V0Z M539 0 708 -263 540 -525H708L797 -346H801L889 -525H1055L891 -263L1057 0H887L800 -176H797L705 0Z"/>
 </svg>
