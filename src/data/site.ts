@@ -8,8 +8,7 @@ export const site = {
   logo: "hx",
   avatar: `https://github.com/${GITHUB_USER}.png`,
   contactEmail: "dylan.peterano@pm.me",
-  // shortcut: no English CV yet, so EN serves the French PDF; set en to "/resume-en.pdf" once public/resume-en.pdf exists.
-  resume: { en: "/resume-fr.pdf", fr: "/resume-fr.pdf" } as L10n,
+  resume: { en: "/resume-en.pdf", fr: "/resume-fr.pdf" } as L10n,
 };
 
 export const org = {
