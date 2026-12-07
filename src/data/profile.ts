@@ -3,6 +3,7 @@ import type { L10n, Lang } from "./site";
 export const profile: {
   first: string;
   last: string;
+  fullName: string;
   role: L10n;
   availability: L10n;
   location: L10n;
@@ -14,6 +15,7 @@ export const profile: {
 } = {
   first: "hunix",
   last: "code",
+  fullName: "Dylan PETERANO",
   role: { en: "Cloud & Security · Student", fr: "Étudiant · Cloud et sécurité" },
   availability: { en: "Open to internships", fr: "Ouvert aux stages" },
   location: { en: "Tahiti, French Polynesia", fr: "Tahiti, Polynésie française" },
