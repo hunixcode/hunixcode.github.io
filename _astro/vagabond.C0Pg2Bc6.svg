@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 220" fill="none" stroke-linecap="round">
+  <!-- Original drawing (not from the manga): one brush stroke, a blade's edge and a seal. -->
+  <defs>
+    <filter id="ink-brush" x="-10%" y="-30%" width="120%" height="160%">
+      <feTurbulence type="fractalNoise" baseFrequency=".012 .05" numOctaves="4" seed="7"/>
+      <feDisplacementMap in="SourceGraphic" scale="18"/>
+    </filter>
+  </defs>
+  <path d="M34 158 C110 118 210 86 362 52 L366 62 C250 104 150 146 52 176 C40 178 30 170 34 158 Z" style="fill:currentColor" filter="url(#ink-brush)" opacity=".92"/>
+  <path d="M30 186 H370" stroke="currentColor" stroke-width="1.2" opacity=".55"/>
+  <path d="M30 186 H96" stroke="currentColor" stroke-width="3"/>
+  <g filter="url(#ink-brush)" style="fill:currentColor" opacity=".7"><circle cx="372" cy="50" r="3"/><circle cx="384" cy="44" r="1.6"/><circle cx="352" cy="74" r="1.8"/></g>
+  <rect x="328" y="138" width="34" height="34" rx="3" style="fill:var(--accent)"/>
+  <path d="M336 146 h18 M345 146 v18 M336 164 h18" style="stroke:var(--color-ink-900)" stroke-width="2.4"/>
+</svg>

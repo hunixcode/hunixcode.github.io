@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 220" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <!-- Original drawing (not from the manga): a lone climber below a sharp summit at dawn. -->
+  <circle cx="300" cy="70" r="34" style="fill:var(--accent)" opacity=".9"/>
+  <path d="M0 220 L70 150 L105 168 L170 70 L196 96 L214 40 L262 120 L290 104 L350 180 L400 150 V220 Z" style="fill:var(--color-ink-900)"/>
+  <path d="M214 40 L196 96 L210 90 L206 128 M214 40 L230 82 L222 100 L238 116 M170 70 L160 110 M262 120 L254 150" stroke="currentColor" stroke-width="1.4" opacity=".75"/>
+  <path d="M0 220 L70 150 L105 168 L170 70 L196 96 L214 40 L262 120 L290 104 L350 180 L400 150" stroke="currentColor" stroke-width="1.6"/>
+  <path d="M120 214 L150 188 L166 196 L188 160 L200 168 L206 128" stroke="currentColor" stroke-width="1" stroke-dasharray="2 5" opacity=".7"/>
+  <g stroke="currentColor" stroke-width="1.6"><circle cx="207" cy="120" r="2" style="fill:currentColor"/><path d="M207 122 v7 m0 -5 l-4 -4 m4 4 l4 -2 m-4 7 l-3 5 m3 -5 l3 5"/></g>
+</svg>
