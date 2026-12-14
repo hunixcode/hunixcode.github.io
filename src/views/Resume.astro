@@ -21,8 +21,8 @@ const tabs = [["education", s.tabs.education], ["open-source", s.tabs.openSource
     <ul class="rows">
       {resume.education.map((e) => (
         <li data-reveal>
-          <p class="meta"><strong>{e.when[lang]}</strong>Tahiti, PF</p>
           <div><h3>{e.title[lang]}</h3><p class="org">{e.org}</p><p class="desc">{e.desc[lang]}</p></div>
+          <p class="meta"><strong>{e.when[lang]}</strong>Tahiti, PF</p>
         </li>
       ))}
     </ul>
@@ -33,12 +33,12 @@ const tabs = [["education", s.tabs.education], ["open-source", s.tabs.openSource
     <ul class="rows">
       {resume.openSource.map((o) => (
         <li data-reveal>
-          <p class="meta"><strong>{o.when[lang]}</strong>{o.org[lang]}</p>
           <div>
             <h3><a class="title-link" href={o.href} target="_blank" rel="noopener">{o.title} <Icon name="external" size={13} /></a></h3>
             <ul class="bullets">{o.bullets[lang].map((b) => <li>{b}</li>)}</ul>
             <ul class="tags">{o.tags.map((tag) => <li class="tag">{tag}</li>)}</ul>
           </div>
+          <p class="meta"><strong>{o.when[lang]}</strong>{o.org[lang]}</p>
         </li>
       ))}
     </ul>
@@ -81,8 +81,8 @@ const tabs = [["education", s.tabs.education], ["open-source", s.tabs.openSource
   .tabs { margin-top: var(--space-8); }
   .sec { scroll-margin-top: 5rem; }
   .title-link { display: inline-flex; align-items: center; gap: var(--space-2); }
-  .title-link .icon { color: var(--text-subtle); transition: translate var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease); }
-  .title-link:hover .icon { color: var(--text-heading); translate: 2px -2px; }
+  .title-link .icon { transition: translate var(--dur-fast) var(--ease); }
+  .title-link:hover .icon { translate: 2px -2px; }
   .cols { display: grid; gap: var(--space-8); }
   .cols h3 { padding-bottom: var(--space-2); margin-bottom: var(--space-3); border-bottom: 1px solid var(--border-hairline); font-family: var(--font-mono); font-weight: 400; }
   .cols li { font-size: var(--fs-label); line-height: 1.5; color: var(--text-strong); }

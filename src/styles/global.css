@@ -1,3 +1,9 @@
+/* Hallmark · checked: 2026-12-13 · genre: modern-minimal (inferred)
+ * floor: 0 FAIL · fixed: 3, 26b, 34, 38iii, 48, 50, 54, 63, 64, 67 · structural: none printed
+ * built: the project · redesign: polish · v2.0.0 */
+/* Hallmark · dropped arrow · the arrow icons glued to the portfolio and home links, which gate 63 names */
+/* Hallmark · dismissed 28a · the first portfolio image is a 72px decorative logo in a card, far smaller than the page title, so it is not the largest paint */
+/* Hallmark · dismissed F3 · h1, h2 and h3 carry text-wrap: balance globally in this file, so every section head is balanced */
 @import "@fontsource-variable/bricolage-grotesque";
 @import "@fontsource-variable/geist";
 @import "@fontsource-variable/geist-mono";
@@ -38,7 +44,7 @@ p { text-wrap: pretty; }
 
 /* ---------- Shared bits ---------- */
 .mono { font-family: var(--font-mono); }
-.label { font-family: var(--font-mono); font-size: 0.6875rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-subtle); }
+.label { font-size: var(--fs-caption); color: var(--text-subtle); }
 .muted { color: var(--text-muted); }
 .lead { font-size: var(--fs-body-l); line-height: 1.6; color: var(--text-strong); max-width: 40rem; }
 
@@ -49,8 +55,9 @@ p { text-wrap: pretty; }
   transition: background-color var(--dur-fast) var(--ease), box-shadow var(--dur-fast) var(--ease), translate var(--dur-fast) var(--ease);
 }
 .btn:active { translate: 0 1px; }
+.btn:disabled, .btn[aria-disabled="true"] { opacity: 0.5; cursor: not-allowed; translate: none; }
 .btn--primary { background: var(--surface-inverse); color: var(--text-on-inverse); }
-.btn--primary:hover { background: #d4d4d4; }
+.btn--primary:hover { background: var(--surface-inverse-hover); }
 .btn--ghost { background: var(--fill-control); color: var(--text-heading); box-shadow: var(--shadow-ring-card); }
 .btn--ghost:hover { background: var(--fill-control-hover); box-shadow: var(--shadow-ring-card-hover); }
 .btn--sm { height: 2rem; padding-inline: var(--space-3); font-size: var(--fs-caption); }
@@ -61,13 +68,13 @@ p { text-wrap: pretty; }
 .link--ext:hover .icon { translate: 2px -2px; }
 
 .tags { display: flex; flex-wrap: wrap; gap: var(--space-1); }
-.tag { padding: 0.125rem var(--space-2); border-radius: var(--radius-sm); background: var(--fill-control); box-shadow: var(--shadow-ring-card); font-family: var(--font-mono); font-size: 0.6875rem; color: var(--text-strong); }
+.tag { padding: 0.125rem var(--space-2); border-radius: var(--radius-sm); background: var(--fill-control); box-shadow: var(--shadow-ring-card); font-size: var(--fs-caption); color: var(--text-strong); }
 
 /* Segmented control: links or radio labels in a sunken track */
 .segmented { display: flex; gap: var(--space-1); padding: var(--space-1); border-radius: var(--radius-cta); background: var(--surface-inset); box-shadow: var(--shadow-ring-card); overflow-x: auto; scrollbar-width: none; }
 .segmented > * {
   flex: 1; display: grid; place-items: center; min-width: max-content; height: 2.25rem; padding-inline: var(--space-4); border-radius: var(--radius-sm);
-  font-family: var(--font-mono); font-size: var(--fs-caption); letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-muted); cursor: pointer;
+  font-size: var(--fs-caption); color: var(--text-muted); cursor: pointer;
   transition: background-color var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease);
 }
 .segmented > *:hover { color: var(--text-heading); }
@@ -92,7 +99,8 @@ p { text-wrap: pretty; }
 .rows .bullets li { display: grid; grid-template-columns: 1rem 1fr; }
 .rows .bullets li::before { content: "—"; color: var(--text-faint); }
 .rows .tags { margin-top: var(--space-4); }
-@media (width >= 40rem) { .rows > li { grid-template-columns: 9rem minmax(0, 1fr); } }
+/* The meta follows the heading in the source (no eyebrow on phones) and moves to the left column on wider screens. */
+@media (width >= 40rem) { .rows > li { grid-template-columns: 9rem minmax(0, 1fr); } .rows > li > .meta { grid-area: 1 / 1; } .rows > li > :not(.meta) { grid-column: 2; } }
 
 /* Scroll reveal, CSS only: browsers without scroll-driven animations simply show the content. */
 @supports (animation-timeline: view()) {

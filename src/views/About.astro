@@ -1,6 +1,7 @@
 ---
 import Base from "../layouts/Base.astro";
-import Icon, { type IconName } from "../components/Icon.astro";
+import Climber from "../assets/art/climber.svg";
+import Vagabond from "../assets/art/vagabond.svg";
 import { profile } from "../data/profile.ts";
 import { stats } from "../data/portfolio.ts";
 import type { Lang } from "../data/site.ts";
@@ -9,7 +10,7 @@ import { localePath, t } from "../i18n/utils.ts";
 interface Props { lang: Lang }
 const { lang } = Astro.props;
 const s = t(lang).about;
-const areaIcons: IconName[] = ["cloud", "shield", "terminal", "branch"];
+const art = { climber: Climber, vagabond: Vagabond };
 const figures = [
   [stats.projects, s.stats.projects],
   [stats.releases, s.stats.releases],
@@ -28,7 +29,7 @@ const figures = [
     <div class="bio">
       <p class="lead">{profile.lead[lang]}</p>
       {profile.bio[lang].map((p) => <p>{p}</p>)}
-      <a class="link" href={localePath(lang, "/portfolio/")}>{s.toPortfolio} <Icon name="arrow" size={13} /></a>
+      <a class="link" href={localePath(lang, "/portfolio/")}>{s.toPortfolio}</a>
     </div>
   </div>
 
@@ -51,10 +52,27 @@ const figures = [
             <h3>{a.title[lang]} <span class="label">{a.tag[lang]}</span></h3>
             <p>{a.desc[lang]}</p>
           </div>
-          <span class="areas__icon"><Icon name={areaIcons[i % areaIcons.length]} size={18} /></span>
         </li>
       ))}
     </ol>
+  </section>
+  <section class="sec">
+    <div class="sec__head"><h2>{s.inspirations}</h2></div>
+    <ul class="insp">
+      {profile.inspirations.map((m) => {
+        const Art = art[m.art];
+        return (
+          <li class="insp__card" data-reveal>
+            <div class="insp__art"><Art aria-hidden="true" /></div>
+            <div class="insp__body">
+              <h3>{m.title}</h3>
+              <p class="label"><span lang="ja">{m.original}</span>, {s.mangaBy} {m.author}, {m.years}</p>
+              <p>{m.note[lang]}</p>
+            </div>
+          </li>
+        );
+      })}
+    </ul>
   </section>
 </Base>
 
@@ -80,12 +98,20 @@ const figures = [
     .figures li:last-child { border-right: 0; }
   }
 
-  .areas li { display: grid; grid-template-columns: 2.25rem minmax(0, 1fr) auto; gap: var(--space-4); padding-block: var(--space-6); border-bottom: 1px solid var(--border-hairline); }
+  .areas li { display: grid; grid-template-columns: 2.25rem minmax(0, 1fr); gap: var(--space-4); padding-block: var(--space-6); border-bottom: 1px solid var(--border-hairline); }
   .areas li:first-child { padding-top: 0; }
   .areas li:last-child { border-bottom: 0; }
   .areas__num { padding-top: 0.2rem; font-size: var(--fs-label); color: var(--text-subtle); }
   .areas h3 { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-3); font-size: var(--fs-body-l); }
   .areas p { margin-top: var(--space-2); max-width: 36rem; font-size: var(--fs-body-s); line-height: 1.65; }
-  @media (width < 40rem) { .areas li { grid-template-columns: 2.25rem minmax(0, 1fr); } .areas__icon { display: none !important; } }
-  .areas__icon { display: grid; place-items: center; width: 2.5rem; height: 2.5rem; border-radius: var(--radius-cta); background: var(--surface-inverse); color: var(--text-on-inverse); }
+
+  .insp { display: grid; gap: var(--space-4); }
+  @media (width >= 40rem) { .insp { grid-template-columns: 1fr 1fr; } }
+  .insp__card { overflow: hidden; border-radius: var(--radius-lg); background: var(--surface-card); box-shadow: var(--shadow-ring-card); transition: box-shadow var(--dur-fast) var(--ease); }
+  .insp__card:hover { box-shadow: var(--shadow-ring-card-hover); }
+  .insp__art { aspect-ratio: 400 / 220; color: var(--text-strong); border-bottom: 1px solid var(--border-hairline); background: radial-gradient(circle at 75% 30%, var(--accent-soft), transparent 55%), var(--surface-inset); }
+  .insp__art svg { width: 100%; height: 100%; }
+  .insp__body { display: grid; gap: var(--space-2); padding: var(--space-5); }
+  .insp h3 { font-size: var(--fs-body-l); }
+  .insp p { font-size: var(--fs-label); line-height: 1.6; color: var(--text-muted); }
 </style>

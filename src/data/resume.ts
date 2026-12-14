@@ -14,7 +14,7 @@ export const resume: {
   education: [
     {
       when: { en: "Now", fr: "En cours" },
-      title: { en: "BSc in Computer Science · Year 3", fr: "Licence 3 Informatique" },
+      title: { en: "BSc in Computer Science, year 3", fr: "Licence 3 Informatique" },
       org: "Université de la Polynésie française",
       desc: {
         en: "Specialising in cloud engineering and cybersecurity in Tahiti.",

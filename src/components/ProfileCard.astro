@@ -22,7 +22,7 @@ const icons = { GitHub: "github", LinkedIn: "linkedin", TryHackMe: "shield", "Bu
 
   <div class="profile__status">
     <span class="label">{s.profile.availability}</span>
-    <span class="status"><span class="dot" aria-hidden="true"></span>{profile.availability[lang]}</span>
+    <span class="status">{profile.availability[lang]}</span>
     <span class="profile__where mono"><Icon name="pin" size={12} />{profile.location[lang]}</span>
   </div>
 
@@ -40,7 +40,7 @@ const icons = { GitHub: "github", LinkedIn: "linkedin", TryHackMe: "shield", "Bu
 <style>
   .profile {
     grid-area: top; display: grid; gap: var(--space-5);
-    padding: var(--space-5); border-radius: var(--radius-xl); background: #0e0e0ee6; box-shadow: var(--shadow-ring-card); backdrop-filter: blur(14px);
+    padding: var(--space-5); border-radius: var(--radius-xl); background: var(--surface-panel); box-shadow: var(--shadow-ring-card); backdrop-filter: blur(14px);
   }
   .profile__id { display: flex; align-items: center; gap: var(--space-4); }
   .avatar {
@@ -54,11 +54,6 @@ const icons = { GitHub: "github", LinkedIn: "linkedin", TryHackMe: "shield", "Bu
 
   .profile__status { display: grid; gap: var(--space-2); align-content: start; }
   .status { display: inline-flex; align-items: center; gap: var(--space-2); font-size: var(--fs-label); color: var(--text-heading); }
-  .dot { position: relative; width: 0.5rem; height: 0.5rem; border-radius: 50%; background: var(--accent); }
-  @media (prefers-reduced-motion: no-preference) {
-    .dot::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: inherit; animation: ping 2.4s var(--ease-out) infinite; }
-    @keyframes ping { 70%, 100% { scale: 2.6; opacity: 0; } }
-  }
   .profile__where { display: inline-flex; align-items: center; gap: var(--space-1); font-size: 0.6875rem; color: var(--text-subtle); }
 
   .profile__actions { display: grid; gap: var(--space-2); justify-items: start; }

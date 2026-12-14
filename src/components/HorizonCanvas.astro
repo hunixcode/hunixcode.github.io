@@ -68,9 +68,9 @@ const { seed = 1, class: cls, horizon } = Astro.props;
     const rand = rng(Number(canvas.dataset.seed));
     const angle = () => rand() * 2 * Math.PI;
     const ridges = [
-      { height: -0.03, amplitude: 0.045, frequency: 0.020, speed: 0.9, scroll: 0.28, light: 0.27 },
-      { height: 0.06, amplitude: 0.052, frequency: 0.026, speed: 1.7, scroll: 0.60, light: 0.15 },
-      { height: 0.15, amplitude: 0.063, frequency: 0.032, speed: 2.8, scroll: 1.00, light: 0.055 },
+      { height: -0.02, amplitude: 0.13, frequency: 0.018, speed: 0.5, scroll: 0.28, light: 0.27 },
+      { height: 0.07, amplitude: 0.08, frequency: 0.027, speed: 1.1, scroll: 0.60, light: 0.15 },
+      { height: 0.16, amplitude: 0.05, frequency: 0.034, speed: 1.9, scroll: 1.00, light: 0.055 },
     ].map((ridge) => ({
       ...ridge,
       phase: angle(),
@@ -104,7 +104,7 @@ const { seed = 1, class: cls, horizon } = Astro.props;
     let rowTint: Float32Array; // per row: r, g, b multipliers
     let rowHaze: Float32Array; // per row: r, g, b added light (accent haze)
 
-    // Grey sky at the top fading into the accent towards the horizon, then back to grey in the hills.
+    // Ink sky at the top lightening into the accent towards the horizon, then back to ink on the mountains.
     function buildTint() {
       rowTint = new Float32Array(height * 3);
       rowHaze = new Float32Array(height * 3);
@@ -138,8 +138,9 @@ const { seed = 1, class: cls, horizon } = Astro.props;
 
     function ridgeTop(ridge: (typeof ridges)[number], x: number, seconds: number, scroll: number) {
       const sample = x + seconds * ridge.speed;
-      const wave = Math.sin(sample * ridge.frequency + ridge.phase)
-        + 0.46 * Math.sin(sample * ridge.frequency * 2.4 + ridge.detailPhase)
+      // |sin| gives sharp summits and rounded valleys: mountains rather than rolling hills.
+      const wave = 2 * Math.abs(Math.sin(sample * ridge.frequency + ridge.phase)) - 1
+        + 0.3 * Math.abs(Math.sin(sample * ridge.frequency * 2.7 + ridge.detailPhase))
         + 0.16 * Math.sin(sample * 0.117 + ridge.edgePhase);
       return Math.ceil(horizon + unit * (ridge.height + ridge.amplitude * wave)
         - height * 0.04 * scroll * ridge.scroll);

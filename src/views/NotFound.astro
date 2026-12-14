@@ -1,6 +1,5 @@
 ---
 import Base from "../layouts/Base.astro";
-import Icon from "../components/Icon.astro";
 import { en } from "../i18n/en.ts";
 import { fr } from "../i18n/fr.ts";
 
@@ -10,12 +9,12 @@ const versions = [{ href: "/", s: en, lang: "en" }, { href: "/fr/", s: fr, lang:
   <ul class="rows lost">
     {versions.map(({ href, s, lang }) => (
       <li lang={lang}>
-        <p class="meta"><strong>{lang.toUpperCase()}</strong></p>
         <div>
           <h2>{s.notFound.title}</h2>
           <p class="muted">{s.notFound.text}</p>
-          <a class="link" href={href}>{s.notFound.home} <Icon name="arrow" size={13} /></a>
+          <a class="link" href={href}>{s.notFound.home}</a>
         </div>
+        <p class="meta"><strong>{lang.toUpperCase()}</strong></p>
       </li>
     ))}
   </ul>

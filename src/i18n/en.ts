@@ -5,6 +5,7 @@ export const en = {
       "hunixcode: Computer Science student (Licence 3) at the University of French Polynesia, focused on cloud engineering and cybersecurity.",
   },
   nav: { about: "About", portfolio: "Portfolio", resume: "Resume", journey: "Journey", contact: "Contact", org: "org-helix", skip: "Skip to content", main: "Pages", language: "Language" },
+  muse: { alt: "Buntaro Mori sitting alone on a rock at the top of a mountain, a page from The Climber", caption: "Buntaro Mori in The Climber" },
   profile: { availability: "Availability", cv: "Download CV", avatar: "Portrait of hunixcode" },
   about: {
     title: "About me",
@@ -16,6 +17,8 @@ export const en = {
     glance: "At a glance",
     stats: { projects: "Open-source projects", releases: "Releases shipped", platforms: "Platforms built for", labs: "Training labs" },
     areas: "Areas of work",
+    inspirations: "Inspirations",
+    mangaBy: "manga by",
   },
   portfolio: {
     title: "Portfolio",

@@ -12,14 +12,15 @@ export const profile: {
   lead: L10n;
   bio: Record<Lang, string[]>;
   areas: { title: L10n; tag: L10n; desc: L10n }[];
+  inspirations: { art: "climber" | "vagabond"; title: string; original: string; author: string; years: string; note: L10n }[];
 } = {
   first: "hunix",
   last: "code",
   fullName: "Dylan PETERANO",
-  role: { en: "Cloud & Security · Student", fr: "Étudiant · Cloud et sécurité" },
+  role: { en: "Cloud and security student", fr: "Étudiant en cloud et sécurité" },
   availability: { en: "Open to internships", fr: "Ouvert aux stages" },
   location: { en: "Tahiti, French Polynesia", fr: "Tahiti, Polynésie française" },
-  degree: { en: "BSc CS · Year 3", fr: "Licence 3 Informatique" },
+  degree: { en: "BSc Computer Science, year 3", fr: "Licence 3 Informatique" },
   school: "Université de la Polynésie française",
   lead: {
     en: "I’m a third-year computer science student in Tahiti specialising in cloud engineering and cybersecurity, and I put what I learn into practice through open-source apps and hands-on labs.",
@@ -66,6 +67,29 @@ export const profile: {
       desc: {
         en: "I maintain org-helix, which builds open-source native tools for everyday use that work offline without ads or tracking, and I also contribute to Horizon.",
         fr: "Je maintiens org-helix, qui développe des outils natifs et open source pour tous les usages, utilisables hors ligne sans publicité ni suivi. Je contribue aussi à Horizon.",
+      },
+    },
+  ],  inspirations: [
+    {
+      art: "climber",
+      title: "The Climber",
+      original: "孤高の人",
+      author: "Shin’ichi Sakamoto",
+      years: "2007–2011",
+      note: {
+        en: "Buntaro Mori climbs alone and in silence, all the way to the unclimbed east face of K2.",
+        fr: "Buntaro Mori grimpe seul et en silence, jusqu’à la face est du K2, encore jamais gravie.",
+      },
+    },
+    {
+      art: "vagabond",
+      title: "Vagabond",
+      original: "バガボンド",
+      author: "Takehiko Inoue",
+      years: "1998–",
+      note: {
+        en: "Miyamoto Musashi’s long road from brawler to swordsman, drawn in brush and ink.",
+        fr: "Le long chemin de Miyamoto Musashi, de la bagarre à la voie du sabre, à l’encre et au pinceau.",
       },
     },
   ],

@@ -7,6 +7,7 @@ export const fr: typeof en = {
       "hunixcode : étudiant en Licence 3 Informatique à l’Université de la Polynésie française, orienté ingénierie cloud et cybersécurité.",
   },
   nav: { about: "À propos", portfolio: "Portfolio", resume: "CV", journey: "Parcours", contact: "Contact", org: "org-helix", skip: "Aller au contenu", main: "Pages", language: "Langue" },
+  muse: { alt: "Buntaro Mori assis seul sur un rocher au sommet d’une montagne, une planche de The Climber", caption: "Buntaro Mori dans The Climber" },
   profile: { availability: "Disponibilité", cv: "Télécharger le CV", avatar: "Portrait de hunixcode" },
   about: {
     title: "À propos",
@@ -18,6 +19,8 @@ export const fr: typeof en = {
     glance: "En bref",
     stats: { projects: "Projets open source", releases: "Versions publiées", platforms: "Plateformes ciblées", labs: "Labs d’entraînement" },
     areas: "Domaines de travail",
+    inspirations: "Inspirations",
+    mangaBy: "manga de",
   },
   portfolio: {
     title: "Portfolio",
