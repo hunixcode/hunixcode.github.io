@@ -4,9 +4,7 @@
 /* Hallmark · dropped arrow · the arrow icons glued to the portfolio and home links, which gate 63 names */
 /* Hallmark · dismissed 28a · the first portfolio image is a 72px decorative logo in a card, far smaller than the page title, so it is not the largest paint */
 /* Hallmark · dismissed F3 · h1, h2 and h3 carry text-wrap: balance globally in this file, so every section head is balanced */
-@import "@fontsource-variable/bricolage-grotesque";
-@import "@fontsource-variable/geist";
-@import "@fontsource-variable/geist-mono";
+@import "./fonts.css";
 @import "./tokens.css";
 
 *, *::before, *::after { box-sizing: border-box; }

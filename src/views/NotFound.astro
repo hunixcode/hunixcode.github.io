@@ -5,7 +5,7 @@ import { fr } from "../i18n/fr.ts";
 
 const versions = [{ href: "/", s: en, lang: "en" }, { href: "/fr/", s: fr, lang: "fr" }];
 ---
-<Base title="404">
+<Base title="404" noindex>
   <ul class="rows lost">
     {versions.map(({ href, s, lang }) => (
       <li lang={lang}>

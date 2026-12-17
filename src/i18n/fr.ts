@@ -46,6 +46,7 @@ export const fr: typeof en = {
   },
   journey: {
     title: "Parcours",
+    description: "Les étapes année par année : publications d’applications et versions successives de ce portfolio.",
     milestones: "étapes",
     events: (n: number) => `${n} ${n === 1 ? "événement" : "événements"}`,
     latest: "Dernier",

@@ -1,5 +1,5 @@
 ---
-import { Image } from "astro:assets";
+import { Picture } from "astro:assets";
 import muse from "../assets/muse/the-climber.jpg";
 import Icon, { type IconName } from "./Icon.astro";
 import { org } from "../data/site.ts";
@@ -32,7 +32,7 @@ const frPath = lang === "fr" ? path : altLangPath(path);
   </div>
 </aside>
   <figure class="muse">
-    <Image src={muse} alt={s.muse.alt} widths={[240, 480]} sizes="13.5rem" loading="lazy" />
+    <Picture src={muse} alt={s.muse.alt} width={432} widths={[216, 432]} sizes="13.5rem" formats={["avif"]} fallbackFormat="webp" quality={60} loading="lazy" />
     <figcaption><span class="label">{s.muse.caption}</span><span class="muse__credit">© Shin’ichi Sakamoto / Shueisha</span></figcaption>
   </figure>
 </div>
@@ -41,7 +41,7 @@ const frPath = lang === "fr" ? path : altLangPath(path);
   .rail { grid-area: side; position: sticky; top: var(--space-2); z-index: 10; align-self: start; display: grid; gap: var(--space-4); }
   .side {
     display: flex; align-items: center; gap: var(--space-2);
-    padding: var(--space-2); border-radius: var(--radius-xl); background: var(--surface-panel-solid); box-shadow: var(--shadow-ring-card); backdrop-filter: blur(14px);
+    padding: var(--space-2); border-radius: var(--radius-xl); background: var(--surface-panel); box-shadow: var(--shadow-ring-card);
   }
   .side__nav { display: flex; flex: 1; min-width: 0; gap: var(--space-1); overflow-x: auto; scrollbar-width: none; }
   .side__nav a {
@@ -58,7 +58,7 @@ const frPath = lang === "fr" ? path : altLangPath(path);
   .side__lang a { height: 1.75rem; padding-inline: var(--space-3); }
 
   /* The manga panel only fits next to the panel on wide screens; phones keep the slim sticky nav. */
-  .muse { display: none; overflow: hidden; border-radius: var(--radius-xl); background: var(--surface-panel-solid); box-shadow: var(--shadow-ring-card); }
+  .muse { display: none; overflow: hidden; border-radius: var(--radius-xl); background: var(--surface-panel); box-shadow: var(--shadow-ring-card); }
   .muse img { width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; object-position: 60% 30%; filter: contrast(1.05); }
   .muse figcaption { display: grid; gap: var(--space-1); padding: var(--space-3) var(--space-4); border-top: 1px solid var(--border-hairline); }
   .muse .label { color: var(--text-strong); }

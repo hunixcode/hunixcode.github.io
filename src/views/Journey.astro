@@ -13,7 +13,7 @@ const years = [...byYear.keys()];
 const span = years.length > 1 ? `${years.at(-1)}–${years[0]}` : years[0];
 const day = (iso: string) => new Date(`${iso}T12:00:00Z`).toLocaleDateString(lang, { month: "short", day: "numeric", timeZone: "UTC" });
 ---
-<Base title={s.title}>
+<Base title={s.title} description={s.description}>
   <p class="count mono"><strong>{journey.length}</strong> {s.milestones} · {span}</p>
   {years.length > 1 && (
     <nav class="segmented years" aria-label={s.years}>

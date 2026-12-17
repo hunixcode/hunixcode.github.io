@@ -1,28 +1,24 @@
 ---
-interface Props {
-  seed?: number;
-  class?: string;
-  /** Horizon height as a fraction of the canvas, measured from the top. */
-  horizon?: number;
-}
-
-const { seed = 1, class: cls, horizon } = Astro.props;
+interface Props { seed?: number }
+const { seed = 1 } = Astro.props;
 ---
-<canvas class:list={["horizon", cls]} data-horizon data-seed={seed} data-horizon-at={horizon} aria-hidden="true"></canvas>
+<canvas class="horizon" data-horizon data-seed={seed} aria-hidden="true"></canvas>
 
 <style>
+  /* No filter, mask or opacity here: the browser would redo them for every frame. The script bakes the fade into the pixels.
+     lvh keeps the size stable while a phone's address bar slides, so scrolling never rebuilds the scene. */
   .horizon {
-    position: absolute;
+    position: fixed;
     inset: 0;
     z-index: -1;
     width: 100%;
-    height: 100%;
+    height: 100lvh;
     image-rendering: pixelated;
-    filter: blur(0.6px);
     opacity: 0;
     transition: opacity var(--dur-slow) var(--ease-out);
   }
-  .horizon.is-ready { opacity: var(--horizon-opacity, 1); }
+  .horizon.is-ready { opacity: 1; }
+  .horizon.is-instant { transition: none; }
   @media (prefers-reduced-motion: reduce) {
     .horizon { transition: none; }
   }
@@ -30,38 +26,41 @@ const { seed = 1, class: cls, horizon } = Astro.props;
 
 <script>
   const LEVELS = [8, 25, 52, 99, 157, 230];
+  const SHADES = LEVELS.length;
   const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5]
     .map((value) => (value + 0.5) / 16);
   const WIDTH = 256;
-  const FRAME_INTERVAL = 50;
   const METEOR_DURATION = 800;
+  /** Milliseconds between frames: for the slow drift, then while scrolling or during a meteor. */
+  const SLOW_FRAME = 100;
+  const FAST_FRAME = 50;
+  /** Opacity of the scene over the page background: from the top edge, down to VEIL_END and below. */
+  const VEIL_TOP = 0.248;
+  const VEIL_BOTTOM = 0.62;
+  const VEIL_END = 0.72;
 
-  /** The page's --accent as 0..1 RGB multipliers (brightest channel = 1); grey if the token is missing. */
-  function accentTint(): [number, number, number] {
-    const hex = getComputedStyle(document.documentElement).getPropertyValue("--accent").trim().match(/^#([0-9a-f]{6})/i)?.[1];
-    if (!hex) return [1, 1, 1];
-    const rgb = [0, 2, 4].map((i) => parseInt(hex.slice(i, i + 2), 16));
-    const max = Math.max(...rgb, 1);
-    return [rgb[0] / max, rgb[1] / max, rgb[2] / max];
+  /** Wall-clock time, so the scene carries on from one page to the next instead of starting over. */
+  const sceneTime = () => Date.now();
+
+  /** A #rrggbb design token as RGB; `fallback` on each channel if it is missing. */
+  function token(name: string, fallback: number) {
+    const hex = getComputedStyle(document.documentElement).getPropertyValue(name).trim().match(/^#([0-9a-f]{6})/i)?.[1];
+    return [0, 2, 4].map((i) => (hex ? parseInt(hex.slice(i, i + 2), 16) : fallback));
   }
 
   function rng(seed: number) {
     return () => ((seed = (seed * 1664525 + 1013904223) >>> 0) / 2 ** 32);
   }
 
-  function grey(light: number, threshold: number) {
-    const scaled = light * (LEVELS.length - 1);
+  /** Index in LEVELS of a light value, dithered by a Bayer threshold. */
+  function shade(light: number, threshold: number) {
+    const scaled = light * (SHADES - 1);
     const lower = Math.floor(scaled);
-    return LEVELS[scaled - lower > threshold ? lower + 1 : lower];
-  }
-
-  function paint(data: Uint8ClampedArray, pixel: number, value: number) {
-    const offset = pixel * 4;
-    data[offset] = data[offset + 1] = data[offset + 2] = value;
+    return scaled - lower > threshold ? lower + 1 : lower;
   }
 
   function setup(canvas: HTMLCanvasElement) {
-    const context = canvas.getContext("2d");
+    const context = canvas.getContext("2d", { alpha: false });
     if (!context) return;
     const ctx = context;
 
@@ -76,10 +75,10 @@ const { seed = 1, class: cls, horizon } = Astro.props;
       phase: angle(),
       detailPhase: angle(),
       edgePhase: angle(),
-      greys: BAYER.map((threshold) => grey(ridge.light, threshold)),
+      shades: BAYER.map((threshold) => shade(ridge.light, threshold)),
     }));
     const [far, middle, near] = ridges;
-    const rim = BAYER.map((threshold) => grey(0.34, threshold));
+    const rim = BAYER.map((threshold) => shade(0.34, threshold));
     const stars = Array.from({ length: 80 }, () => ({
       x: rand(),
       y: 0.025 + rand() * 0.64,
@@ -89,7 +88,9 @@ const { seed = 1, class: cls, horizon } = Astro.props;
     }));
 
     const motion = matchMedia("(prefers-reduced-motion: reduce)");
-    const customHorizon = Number(canvas.dataset.horizonAt);
+    const accent = token("--accent", 255);
+    const ink = token("--bg-canvas", 15);
+    const tint = accent.map((channel) => channel / Math.max(...accent, 1));
     let height = 0;
     let unit = 0;
     let horizon = 0;
@@ -97,42 +98,34 @@ const { seed = 1, class: cls, horizon } = Astro.props;
     let sunY = 0;
     let sunRadius = 0;
     let sky: Float32Array;
-    let background: Uint8ClampedArray;
+    let palette: Uint32Array; // final colour of each shade, row by row
+    let background: Uint32Array;
+    let pixels: Uint32Array; // the frame, one packed colour per pixel
     let frame: ImageData | undefined;
     let sunRows: { y: number; left: number; right: number; light: number }[] = [];
-    const accent = accentTint();
-    let rowTint: Float32Array; // per row: r, g, b multipliers
-    let rowHaze: Float32Array; // per row: r, g, b added light (accent haze)
 
     // Ink sky at the top lightening into the accent towards the horizon, then back to ink on the mountains.
-    function buildTint() {
-      rowTint = new Float32Array(height * 3);
-      rowHaze = new Float32Array(height * 3);
-      for (let y = 0; y < height; y++) {
+    // Tint, haze and fade only depend on the row: computed once here, never per pixel in draw().
+    function buildPalette() {
+      palette = new Uint32Array(height * SHADES);
+      const rgba = new Uint8ClampedArray(palette.buffer).fill(255);
+      for (let y = 0, i = 0; y < height; y++) {
         const above = Math.min(y / Math.max(1, horizon), 1);
         const below = Math.max(0, (y - horizon) / Math.max(1, height - horizon));
         const t = above ** 1.6 * (1 - 0.7 * below);
-        for (let c = 0; c < 3; c++) {
-          rowTint[y * 3 + c] = 1 + t * (accent[c] - 1);
-          rowHaze[y * 3 + c] = 46 * t * accent[c]; // haze peaks at the horizon
-        }
-      }
-    }
-
-    function applyTint(data: Uint8ClampedArray) {
-      for (let y = 0, i = 0; y < height; y++) {
-        const r = rowTint[y * 3], g = rowTint[y * 3 + 1], b = rowTint[y * 3 + 2];
-        const hr = rowHaze[y * 3], hg = rowHaze[y * 3 + 1], hb = rowHaze[y * 3 + 2];
-        for (let x = 0; x < WIDTH; x++, i += 4) {
-          data[i] = data[i] * r + hr;
-          data[i + 1] = data[i + 1] * g + hg;
-          data[i + 2] = data[i + 2] * b + hb;
+        const veil = VEIL_TOP + (VEIL_BOTTOM - VEIL_TOP) * Math.min(1, (y + 0.5) / height / VEIL_END);
+        for (const level of LEVELS) {
+          for (let c = 0; c < 3; c++) {
+            const value = Math.min(255, level * (1 + t * (tint[c] - 1)) + 46 * t * tint[c]); // haze peaks at the horizon
+            rgba[i++] = ink[c] + (value - ink[c]) * veil;
+          }
+          i++; // alpha stays at 255
         }
       }
     }
 
     const meteorInterval = () => 6000 + rand() * 6000;
-    let meteorStart = meteorInterval();
+    let meteorStart = sceneTime() + meteorInterval();
     let meteorX = rand();
     let meteorY = rand();
 
@@ -146,29 +139,27 @@ const { seed = 1, class: cls, horizon } = Astro.props;
         - height * 0.04 * scroll * ridge.scroll);
     }
 
-    function paintStar(data: Uint8ClampedArray, x: number, y: number, light: number) {
+    function paintStar(x: number, y: number, light: number) {
       if (x < 0 || x >= WIDTH || y < 0 || y >= height) return;
       if ((x - sunX) ** 2 + (y - sunY) ** 2 <= sunRadius ** 2) return;
 
       const pixel = y * WIDTH + x;
       const value = sky[pixel] + (1 - sky[pixel]) * light;
-      paint(data, pixel, grey(value, BAYER[(y & 3) * 4 + (x & 3)]));
+      pixels[pixel] = palette[y * SHADES + shade(value, BAYER[(y & 3) * 4 + (x & 3)])];
     }
 
     function draw(time: number, scroll: number) {
       if (!frame) return;
       const seconds = time / 1000;
-      const data = frame.data;
-      data.set(background);
+      pixels.set(background);
 
-      for (let index = 0; index < stars.length; index++) {
-        const star = stars[index];
+      for (const star of stars) {
         const twinkle = 0.69 + 0.31 * Math.sin(seconds * star.speed + star.phase);
-        paintStar(data, Math.floor(star.x * WIDTH), Math.floor(star.y * horizon), star.light * twinkle);
+        paintStar(Math.floor(star.x * WIDTH), Math.floor(star.y * horizon), star.light * twinkle);
       }
 
       if (time >= meteorStart + METEOR_DURATION) {
-        meteorStart += meteorInterval();
+        meteorStart = time + meteorInterval();
         meteorX = rand();
         meteorY = rand();
       }
@@ -180,14 +171,13 @@ const { seed = 1, class: cls, horizon } = Astro.props;
         const fade = Math.min(1, progress * 9, (1 - progress) * 5);
         for (let step = 0; step < length; step++) {
           const light = fade * (1 - step / length) ** 2;
-          paintStar(data, Math.round(headX - step), Math.round(headY - step / 3), light);
+          paintStar(Math.round(headX - step), Math.round(headY - step / 3), light);
         }
       }
 
       const period = Math.max(4, unit * 0.05);
       const stripeOffset = (seconds * unit * 0.015) % period;
-      for (let index = 0; index < sunRows.length; index++) {
-        const row = sunRows[index];
+      for (const row of sunRows) {
         const depth = row.y - sunY;
         let gap = 0;
         if (depth > 0) {
@@ -200,7 +190,7 @@ const { seed = 1, class: cls, horizon } = Astro.props;
         for (let x = row.left; x <= row.right; x++) {
           const pixel = row.y * WIDTH + x;
           const light = row.light + (sky[pixel] - row.light) * gap;
-          paint(data, pixel, grey(light, BAYER[bayerRow + (x & 3)]));
+          pixels[pixel] = palette[row.y * SHADES + shade(light, BAYER[bayerRow + (x & 3)])];
         }
       }
 
@@ -209,48 +199,52 @@ const { seed = 1, class: cls, horizon } = Astro.props;
         const middleTop = ridgeTop(middle, x, seconds, scroll);
         const nearTop = ridgeTop(near, x, seconds, scroll);
         for (let y = Math.max(0, Math.min(farTop, middleTop, nearTop)); y < height; y++) {
-          const shades = y >= nearTop ? near.greys : y >= middleTop ? middle.greys : y === farTop ? rim : far.greys;
-          paint(data, y * WIDTH + x, shades[(y & 3) * 4 + (x & 3)]);
+          const shades = y >= nearTop ? near.shades : y >= middleTop ? middle.shades : y === farTop ? rim : far.shades;
+          pixels[y * WIDTH + x] = palette[y * SHADES + shades[(y & 3) * 4 + (x & 3)]];
         }
       }
-      applyTint(data);
       ctx.putImageData(frame, 0, 0);
     }
 
     let visible = false;
-    let request: number | undefined;
-    let previousTick: number | undefined;
-    let time = 0;
-    let lastFrame = 0;
+    let playing = false;
+    let drifting = false; // waiting for the next slow frame
+    let timer = 0;
+    let request = 0;
     let scroll = 0;
     let scrollTarget = 0;
 
     function readScroll() {
       scrollTarget = Math.min(1, Math.max(0, window.scrollY) / 650);
+      if (drifting && scrollTarget !== scroll) nextFrame(0); // start the parallax at once
     }
 
-    function tick(now: number) {
-      if (previousTick !== undefined) time += Math.min(100, now - previousTick);
-      previousTick = now;
-      if (time - lastFrame >= FRAME_INTERVAL) {
-        lastFrame = time - (time % FRAME_INTERVAL);
-        scroll += (scrollTarget - scroll) * 0.24;
-        draw(time, scroll);
-      }
-      request = requestAnimationFrame(tick);
+    function nextFrame(delay: number) {
+      drifting = delay === SLOW_FRAME;
+      clearTimeout(timer);
+      timer = window.setTimeout(() => { request = requestAnimationFrame(tick); }, delay);
+    }
+
+    function tick() {
+      const time = sceneTime();
+      scroll += (scrollTarget - scroll) * 0.24;
+      if (Math.abs(scrollTarget - scroll) < 0.002) scroll = scrollTarget;
+      draw(time, scroll);
+      nextFrame(scroll !== scrollTarget || time >= meteorStart ? FAST_FRAME : SLOW_FRAME);
     }
 
     function syncPlayback() {
-      if (frame && visible && !document.hidden && !motion.matches) {
-        if (request === undefined) {
-          readScroll();
-          window.addEventListener("scroll", readScroll, { passive: true });
-          request = requestAnimationFrame(tick);
-        }
-      } else if (request !== undefined) {
+      const play = frame !== undefined && visible && !document.hidden && !motion.matches;
+      if (play === playing) return;
+      playing = play;
+      if (play) {
+        readScroll();
+        window.addEventListener("scroll", readScroll, { passive: true });
+        nextFrame(0);
+      } else {
+        drifting = false;
+        clearTimeout(timer);
         cancelAnimationFrame(request);
-        request = undefined;
-        previousTick = undefined;
         window.removeEventListener("scroll", readScroll);
       }
     }
@@ -264,22 +258,21 @@ const { seed = 1, class: cls, horizon } = Astro.props;
       height = nextHeight;
       unit = Math.min(WIDTH, height);
       const portrait = displayHeight > width;
-      const fraction = Number.isFinite(customHorizon)
-        ? Math.min(1, Math.max(0, customHorizon))
-        : portrait ? 0.86 : 0.74;
-      horizon = height * fraction;
+      horizon = height * (portrait ? 0.86 : 0.74);
       sunX = WIDTH * (portrait ? 0.52 : 0.71);
       sunY = horizon - unit * 0.13;
       sunRadius = unit * (portrait ? 0.30 : 0.27);
       const glowWidth = sunRadius * 1.55;
+      const glowAcross = Float64Array.from({ length: WIDTH }, (_, x) => Math.exp(-0.5 * ((x - sunX) / glowWidth) ** 2));
 
       canvas.width = WIDTH;
       canvas.height = height;
       frame = ctx.createImageData(WIDTH, height);
-      background = new Uint8ClampedArray(frame.data.length);
-      sky = new Float32Array(WIDTH * height);
+      pixels = new Uint32Array(frame.data.buffer);
+      background = new Uint32Array(pixels.length);
+      sky = new Float32Array(pixels.length);
       sunRows = [];
-      buildTint();
+      buildPalette();
 
       for (let y = 0; y < height; y++) {
         const depth = y - sunY;
@@ -297,18 +290,20 @@ const { seed = 1, class: cls, horizon } = Astro.props;
         }
         for (let x = 0; x < WIDTH; x++) {
           const pixel = y * WIDTH + x;
-          const light = gradient + glow * Math.exp(-0.5 * ((x - sunX) / glowWidth) ** 2);
+          const light = gradient + glow * glowAcross[x];
           sky[pixel] = light;
-          paint(background, pixel, grey(light, BAYER[bayerRow + (x & 3)]));
-          background[pixel * 4 + 3] = 255;
+          background[pixel] = palette[y * SHADES + shade(light, BAYER[bayerRow + (x & 3)])];
         }
       }
 
       if (motion.matches) draw(0, 0);
-      else if (firstFrame || (visible && !document.hidden)) draw(time, scroll);
+      else if (firstFrame || (visible && !document.hidden)) draw(sceneTime(), scroll);
       canvas.classList.add("is-ready");
       syncPlayback();
     }
+
+    // Coming from another page of the site: show the scene straight away, without fading in again.
+    if (document.referrer.startsWith(`${location.origin}/`)) canvas.classList.add("is-instant");
 
     new ResizeObserver(([entry]) => {
       resize(entry.contentRect.width, entry.contentRect.height);

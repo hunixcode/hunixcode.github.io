@@ -1,21 +1,37 @@
 ---
 import "../styles/global.css";
+import bricolage from "@fontsource-variable/bricolage-grotesque/files/bricolage-grotesque-latin-wght-normal.woff2?url";
+import geist from "@fontsource-variable/geist/files/geist-latin-wght-normal.woff2?url";
 import HorizonCanvas from "../components/HorizonCanvas.astro";
 import ProfileCard from "../components/ProfileCard.astro";
 import Sidebar from "../components/Sidebar.astro";
-import { site } from "../data/site.ts";
-import { getLang, altLangPath, t } from "../i18n/utils.ts";
+import { profile } from "../data/profile.ts";
+import { site, socials } from "../data/site.ts";
+import { getLang, altLangPath, localePath, t } from "../i18n/utils.ts";
 
-interface Props { title: string; description?: string; lead?: string }
+interface Props { title: string; description?: string; lead?: string; noindex?: boolean }
 const lang = getLang(Astro.url);
 const s = t(lang);
-const { title: heading, lead } = Astro.props;
+const { title: heading, lead, noindex } = Astro.props;
 const title = `${heading} · ${site.name}`;
-const description = Astro.props.description ?? s.meta.description;
+const description = Astro.props.description ?? lead ?? s.meta.description;
 const path = Astro.url.pathname;
 const here = new URL(path, Astro.site);
 const other = new URL(altLangPath(path), Astro.site);
 const [enUrl, frUrl] = lang === "en" ? [here, other] : [other, here];
+// Chrome and Edge render a page as soon as its link is hovered or pressed, so it opens instantly; other browsers ignore this.
+const speculation = {
+  prerender: [{ where: { and: [{ href_matches: "/*" }, { not: { href_matches: "/*.pdf" } }] }, eagerness: "moderate" }],
+};
+const person = {
+  "@context": "https://schema.org",
+  "@type": "Person",
+  name: profile.fullName,
+  alternateName: site.name,
+  url: new URL("/", Astro.site),
+  description: s.meta.description,
+  sameAs: socials.map((x) => x.href),
+};
 ---
 <!doctype html>
 <html lang={lang}>
@@ -26,20 +42,30 @@ const [enUrl, frUrl] = lang === "en" ? [here, other] : [other, here];
     <meta name="color-scheme" content="dark" />
     <title>{title}</title>
     <meta name="description" content={description} />
+    <link rel="preload" href={geist} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={bricolage} as="font" type="font/woff2" crossorigin />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <link rel="canonical" href={here} />
-    <link rel="alternate" hreflang="en" href={enUrl} />
-    <link rel="alternate" hreflang="fr" href={frUrl} />
-    <link rel="alternate" hreflang="x-default" href={enUrl} />
-    <meta property="og:type" content="website" />
-    <meta property="og:title" content={title} />
-    <meta property="og:description" content={description} />
-    <meta property="og:url" content={here} />
-    <meta property="og:locale" content={lang === "fr" ? "fr_FR" : "en_US"} />
+    {noindex ? <meta name="robots" content="noindex" /> : (
+      <Fragment>
+        <link rel="canonical" href={here} />
+        <link rel="alternate" hreflang="en" href={enUrl} />
+        <link rel="alternate" hreflang="fr" href={frUrl} />
+        <link rel="alternate" hreflang="x-default" href={enUrl} />
+        <meta property="og:type" content="website" />
+        <meta property="og:site_name" content={site.name} />
+        <meta property="og:title" content={title} />
+        <meta property="og:description" content={description} />
+        <meta property="og:url" content={here} />
+        <meta property="og:locale" content={lang === "fr" ? "fr_FR" : "en_US"} />
+        <meta name="twitter:card" content="summary" />
+      </Fragment>
+    )}
+    {path === localePath(lang, "/") && <script type="application/ld+json" is:inline set:html={JSON.stringify(person)} />}
+    <script type="speculationrules" is:inline set:html={JSON.stringify(speculation)} />
   </head>
   <body>
     <a class="skip" href="#main">{s.nav.skip}</a>
-    <HorizonCanvas class="backdrop" seed={11} />
+    <HorizonCanvas seed={11} />
     <div class="console">
       <ProfileCard />
       <Sidebar />
@@ -63,7 +89,6 @@ const [enUrl, frUrl] = lang === "en" ? [here, other] : [other, here];
 </style>
 
 <style>
-  :global(.backdrop) { position: fixed !important; --horizon-opacity: 0.62; mask-image: linear-gradient(180deg, var(--mask-fade) 0%, var(--mask-solid) 72%); }
   .console {
     display: grid; gap: var(--space-4);
     grid-template-columns: minmax(0, 1fr); grid-template-areas: "top" "side" "main";
@@ -73,7 +98,6 @@ const [enUrl, frUrl] = lang === "en" ? [here, other] : [other, here];
     grid-area: main; min-width: 0;
     padding: var(--space-8) var(--space-5) var(--space-6);
     border-radius: var(--radius-xl); background: var(--surface-panel); box-shadow: var(--shadow-ring-card);
-    backdrop-filter: blur(14px);
   }
   .panel__head h1 { font-size: clamp(2rem, 5vw, 2.75rem); line-height: 1.05; letter-spacing: -0.035em; }
   /* Short bar under the page title (reference layout), in the accent colour. */

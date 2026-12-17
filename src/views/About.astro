@@ -20,12 +20,14 @@ const figures = [
 ---
 <Base title={s.title}>
   <div class="intro">
+    <div>
+    <p class="label facts__title">{s.profile}</p>
     <dl class="facts">
-      <dt class="label facts__title">{s.profile}</dt>
       <div><dt class="label">{s.role}</dt><dd>{profile.role[lang]}</dd></div>
       <div><dt class="label">{s.location}</dt><dd>{profile.location[lang]}</dd></div>
       <div><dt class="label">{s.studies}</dt><dd>{profile.degree[lang]}<span class="muted">{profile.school}</span></dd></div>
     </dl>
+    </div>
     <div class="bio">
       <p class="lead">{profile.lead[lang]}</p>
       {profile.bio[lang].map((p) => <p>{p}</p>)}
@@ -79,7 +81,7 @@ const figures = [
 <style>
   .intro { display: grid; gap: var(--space-8); margin-top: var(--space-8); }
   .facts { display: grid; gap: var(--space-4); align-content: start; }
-  .facts__title { color: var(--text-heading); }
+  .facts__title { margin-bottom: var(--space-4); color: var(--text-heading); }
   .facts dd { margin-top: 0.125rem; font-size: var(--fs-label); color: var(--text-heading); }
   .facts dd span { display: block; font-size: var(--fs-caption); }
   .bio { display: grid; gap: var(--space-4); justify-items: start; }

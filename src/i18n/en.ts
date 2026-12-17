@@ -44,6 +44,7 @@ export const en = {
   },
   journey: {
     title: "Journey",
+    description: "Milestones year by year: app releases and the successive versions of this portfolio.",
     milestones: "milestones",
     events: (n: number) => `${n} ${n === 1 ? "event" : "events"}`,
     latest: "Latest",

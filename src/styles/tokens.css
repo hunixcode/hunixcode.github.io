@@ -22,8 +22,8 @@
   --bg-canvas: var(--color-ink-900);
   --bg-sunken: var(--color-ink-950);
   --bg-header-scrolled: #0f0f0fbf;
-  --surface-panel: #121212e6;
-  --surface-panel-solid: #121212f2;
+  /* Opaque, not a blurred glass: the moving background would have the blur redone on every frame. */
+  --surface-panel: #121212;
   --surface-card: var(--color-ink-800);
   --surface-card-hover: var(--color-ink-750);
   --surface-inset: var(--color-ink-850);
@@ -48,11 +48,9 @@
   --shadow-ring-card-hover: 0 0 0 1px #fbfbfb2e;
   --shadow-focus: 0 0 0 2px var(--accent);
   --fill-on-inverse: #0f0f0f1f;
-  --mask-fade: #0006;
-  --mask-solid: #000;
 
-  --font-display: "Bricolage Grotesque Variable", "Geist Variable", ui-sans-serif, system-ui, sans-serif;
-  --font-sans: "Geist Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  --font-display: "Bricolage Grotesque Variable", "Bricolage Fallback", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Geist Variable", "Geist Fallback", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
   --font-mono: "Geist Mono Variable", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
   --fs-caption: 0.75rem;

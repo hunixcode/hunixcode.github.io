@@ -8,4 +8,7 @@ export default defineConfig({
     locales: ['en', 'fr'],
     routing: { prefixDefaultLocale: false },
   },
+  // The CSS and the background script are a few kB: inlined, a page needs no extra round trip before it shows.
+  build: { inlineStylesheets: 'always' },
+  vite: { build: { assetsInlineLimit: 6144 } },
 });

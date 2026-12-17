@@ -1,4 +1,5 @@
 ---
+import { Image } from "astro:assets";
 import Base from "../layouts/Base.astro";
 import Icon from "../components/Icon.astro";
 import { items, type Category } from "../data/portfolio.ts";
@@ -27,7 +28,7 @@ const filters: ["all" | Category, number][] = [
     {items.map((it, i) => (
       <li class="card" data-cat={it.category} data-reveal>
         <div class:list={["card__media", { "card__media--inverse": i % 3 === 1 }]} aria-hidden="true">
-          {it.logo ? <img src={it.logo.src} alt="" width="72" height="72" loading="lazy" /> : <span>{it.title.toLowerCase()}</span>}
+          {it.logo ? <Image src={it.logo} alt="" width={72} height={72} densities={[1, 2]} format={it.logo.format === "svg" ? "svg" : "webp"} loading="lazy" /> : <span>{it.title.toLowerCase()}</span>}
         </div>
         <div class="card__body">
           <h2>{it.title}</h2>
