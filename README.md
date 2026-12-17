@@ -51,10 +51,10 @@ The art direction comes from [openhelix.dev](https://openhelix.dev), my organisa
 
 - **Colour.** Neutral greys only (R = G = B), from `#050505` to white, plus one accent, `#7cc4fa`, kept for the title dot, the status light, focus rings and the active page.
 - **Type.** Bricolage Grotesque for titles, Geist for text, Geist Mono for labels and figures. Self-hosted, no Google Fonts.
-- **Background.** A pixel-art horizon on a canvas: ridges, a striped sun, stars and meteors, dithered with a 4×4 Bayer matrix, lightly blurred, tinted towards the accent near the sky. It pauses off-screen and stays still with `prefers-reduced-motion`.
+- **Background.** A pixel-art horizon on a canvas: ridges, a striped sun, stars and meteors, dithered with a 4×4 Bayer matrix, tinted towards the accent near the sky. It runs at 10 frames per second, 20 while scrolling, pauses off-screen and stays still with `prefers-reduced-motion`. The fade is baked into its pixels: no CSS blur or mask sits on or over it, since the browser would redo it on every frame.
 - **Layout.** A console: profile card on top, sidebar navigation, main panel. On phones the sidebar becomes an icon bar.
 
-Tokens live in `src/styles/tokens.css`.
+Tokens live in `src/styles/tokens.css`, font faces in `src/styles/fonts.css`.
 
 ## 03 · Run it.
 
@@ -81,6 +81,7 @@ npm test          # i18n helpers
 | Links, email, CV paths | `src/data/site.ts` |
 | Interface strings | `src/i18n/en.ts`, `src/i18n/fr.ts` |
 | CVs | `public/resume-en.pdf`, `public/resume-fr.pdf` |
+| CV sources | `cv/resume-en.html`, `cv/resume-fr.html`, printed to PDF from Chrome (no margins, background graphics on) |
 
 Facts are written once, with `{ en, fr }` for any text. `fr.ts` is typed against `en.ts`, so a missing translation fails the build.
 
